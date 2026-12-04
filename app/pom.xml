@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<name>Application back end</name>
+	<description>The application's back end, run on AWS Lambda.</description>
+	<parent>
+		<groupId>app</groupId>
+		<artifactId>application</artifactId>
+		<version>1.0.0-SNAPSHOT</version>
+		<relativePath>..</relativePath>
+	</parent>
+	<artifactId>app</artifactId>
+	<dependencies>
+		<dependency>
+			<groupId>net.officefloor.web</groupId>
+			<artifactId>woof</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>net.officefloor.cloud</groupId>
+			<artifactId>officecloud_lambda</artifactId>
+		</dependency>
+		<!-- Tests: AWS Emulator, and the local stand in for Lambda's address -->
+		<dependency>
+			<groupId>net.officefloor.cloud</groupId>
+			<artifactId>officecloud_awsemulator</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+	<build>
+		<plugins>
+			<!-- Describes the application's infrastructure while building, and puts it together from its components to deploy it -->
+			<plugin>
+				<groupId>net.officefloor.build</groupId>
+				<artifactId>officebuild-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>describe</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<components>
+						<component>.</component>
+						<component>../web</component>
+					</components>
+					<!-- OfficeAssistant names the application when making it, and the person chooses the Region at its first release -->
+					<application>application</application>
+					<region>us-east-1</region>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<!-- Where the front end and the black box tests are -->
+						<app.root>${project.basedir}/..</app.root>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>

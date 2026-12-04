@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<name>Application</name>
+	<description>An application made with OfficeAssistant: an OfficeFloor back end, a TanStack front end and black box tests, run on AWS through OfficeCloud.</description>
+	<groupId>app</groupId>
+	<artifactId>application</artifactId>
+	<version>1.0.0-SNAPSHOT</version>
+	<packaging>pom</packaging>
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<maven.compiler.release>17</maven.compiler.release>
+		<!-- The one version to name: the platform, and OfficeBuild's plugin -->
+		<officebuild-version>1.0.0-SNAPSHOT</officebuild-version>
+		<compiler-version>3.16.0</compiler-version>
+		<surefire-version>3.6.1</surefire-version>
+		<dependency-version>3.8.1</dependency-version>
+	</properties>
+	<modules>
+		<module>app</module>
+	</modules>
+	<dependencyManagement>
+		<dependencies>
+			<!-- The platform, the components applications are made from, which brings OfficeCloud and OfficeFloor -->
+			<dependency>
+				<groupId>net.officefloor.build</groupId>
+				<artifactId>platform</artifactId>
+				<version>${officebuild-version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-compiler-plugin</artifactId>
+					<version>${compiler-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-surefire-plugin</artifactId>
+					<version>${surefire-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-dependency-plugin</artifactId>
+					<version>${dependency-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>net.officefloor.build</groupId>
+					<artifactId>officebuild-maven-plugin</artifactId>
+					<version>${officebuild-version}</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
+</project>

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs the application locally, as on AWS, at https://localhost:8443.
+# Press Enter or Ctrl+C to stop.
+#
+#   -Dapp.port=8443   port of the application
+set -e
+cd "$(dirname "$0")"
+mvn -q -pl app -am install -DskipTests
+mvn -q -pl app test-compile dependency:build-classpath \
+	-Dmdep.includeScope=test -Dmdep.outputFile=target/classpath.txt
+exec java -Dapp.root=. "$@" \
+	-cp "app/target/test-classes:app/target/classes:$(cat app/target/classpath.txt)" \
+	app.RunLocal

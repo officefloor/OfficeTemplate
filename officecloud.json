@@ -1,0 +1,9 @@
+{
+  "components": [
+    {
+      "name": "web",
+      "folder": "web",
+      "server": { "command": "officecloud-vite-mcp", "args": [ "${folder}" ] }
+    }
+  ]
+}
