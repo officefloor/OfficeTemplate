@@ -198,6 +198,9 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@officefloor/officecloud-vite':
+        specifier: 1.0.0-SNAPSHOT
+        version: 1.0.0-SNAPSHOT(vite@8.4.1(jiti@2.7.0))
       '@tanstack/router-plugin':
         specifier: 1.170.0
         version: 1.170.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rolldown@1.3.4)(vite@8.4.1(jiti@2.7.0))
@@ -210,9 +213,6 @@ importers:
       '@vitejs/plugin-react':
         specifier: 6.3.1
         version: 6.3.1(vite@8.4.1(jiti@2.7.0))
-      officecloud-vite-plugin:
-        specifier: file:../../OfficeCloud/frontend/vite-plugin
-        version: file:../../OfficeCloud/frontend/vite-plugin(vite@8.4.1(jiti@2.7.0))
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -304,6 +304,13 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@officefloor/officecloud-vite@1.0.0-SNAPSHOT':
+    resolution: {integrity: sha512-fiBCiU126qG9POEHS+yDmAt84HIj1/a+6YRe8oJ+QlD68kJIKt5aaI38tDmUOjL7T2XGnxv7xC2aPk5dDpA8tw==}
+    engines: {node: '>=20'}
+    hasBin: true
+    peerDependencies:
+      vite: '>=5'
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -823,13 +830,6 @@ packages:
     resolution: {integrity: sha512-qgSZT38oj+YV4qyFmdPQEGRFQRP1l8a0wccOECrcrdGl9KldZlCXrEz7uOviThiOWR1KyqiQYeLrf7M9xRi1bg==}
     engines: {node: '>=18'}
 
-  officecloud-vite-plugin@file:../../OfficeCloud/frontend/vite-plugin:
-    resolution: {directory: ../../OfficeCloud/frontend/vite-plugin, type: directory}
-    engines: {node: '>=20'}
-    hasBin: true
-    peerDependencies:
-      vite: '>=5'
-
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
 
@@ -1116,6 +1116,10 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@officefloor/officecloud-vite@1.0.0-SNAPSHOT(vite@8.4.1(jiti@2.7.0))':
+    dependencies:
+      vite: 8.4.1(jiti@2.7.0)
 
   '@oxc-project/types@0.160.0': {}
 
@@ -1465,10 +1469,6 @@ snapshots:
     optional: true
 
   node-releases@2.0.67: {}
-
-  officecloud-vite-plugin@file:../../OfficeCloud/frontend/vite-plugin(vite@8.4.1(jiti@2.7.0)):
-    dependencies:
-      vite: 8.4.1(jiti@2.7.0)
 
   pathe@2.0.3: {}
 

@@ -1,6 +1,6 @@
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
-import officecloud from 'officecloud-vite-plugin';
+import officecloud from '@officefloor/officecloud-vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
