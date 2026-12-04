@@ -1,5 +1,6 @@
 package app;
 
+import net.officefloor.cloud.lambda.UsageEndpoint;
 import net.officefloor.compile.spi.office.OfficeArchitect;
 import net.officefloor.compile.spi.office.OfficeSection;
 import net.officefloor.frame.api.source.ServiceContext;
@@ -35,6 +36,12 @@ public class Application implements WoofExtensionServiceFactory, WoofExtensionSe
 				GreetingApi.class.getName());
 		office.link(web.getHttpInput(false, "GET", "/api/greeting").getInput(),
 				api.getOfficeSectionInput("greeting"));
+
+		// Records how the pages are used, sent by the front end, naming no one
+		OfficeSection usage = office.addOfficeSection("USAGE", ClassSectionSource.class.getName(),
+				UsageEndpoint.class.getName());
+		office.link(web.getHttpInput(false, "POST", UsageEndpoint.PATH).getInput(),
+				usage.getOfficeSectionInput("record"));
 	}
 
 }

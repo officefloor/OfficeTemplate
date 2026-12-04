@@ -18,6 +18,8 @@ Speak in plain words, say what you changed and what they can now try.
 Every API path is under `/api`. The front end takes every other path.
 The front end and the back end are served from one address, as on AWS, so the front end calls the back end with paths such as `/api/greeting`.
 
+The application records how it is used, naming no one: each page, action, load time and error goes to `/api/alive`, which writes it to the application's log. OfficeCloud's Vite plugin adds this to every page. Never remove it or `/api/alive`.
+
 ## Building
 
 Build with OfficeBuild's tools, never by running Maven or pnpm yourself:
@@ -33,6 +35,7 @@ OfficeAssistant runs the application for the person to try, saves each change, a
 * Each part comes from OfficeCloud. Add its dependency to `app/pom.xml` without a version, as the platform names every version, and add it in `Application.java`.
 * Never add a version of a Java dependency, and never change `officebuild-version`.
 * Front end packages are added with pnpm, never npm, at an exact version. Add one only when React and TanStack can not do the job.
+* Give each button and other action a `data-action` naming what it does in plain words, such as `data-action="add to cart"`, so how the person uses it is recorded by name. Never put what the person typed or a personal detail in it.
 * Never edit `web/src/routeTree.gen.ts`. Vite makes it from `web/src/routes`.
 * Never put a secret, password or key in the code or any file. OfficeCloud keeps secrets, and asks the person for them on its own page.
 
