@@ -1,0 +1,81 @@
+name: Release the template to Maven Central
+
+# Run by hand on main. Releases the version in development, the revision in
+# release/pom.xml without -SNAPSHOT, or a version given for a minor or major
+# release. Signs and publishes the zip to Maven Central, tags the code, then
+# moves the revision to the next patch's snapshot. Merging only moves main
+# forward. The platform BOM in OfficeBuild then names the version released.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, such as 1.1.0. Leave empty for the version in development.
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 17
+        server-id: central
+        server-username: SONATYPE_USERNAME
+        server-password: SONATYPE_PASSWORD
+        gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+        gpg-passphrase: GPG_PASSPHRASE
+
+    - name: Version to release
+      id: version
+      env:
+        GIVEN: ${{ inputs.version }}
+      run: |
+        if [[ "${{ github.ref }}" != "refs/heads/main" ]]; then
+          echo "Release only from main" >&2
+          exit 1
+        fi
+        current="$(sed -n 's|.*<revision>\(.*\)</revision>.*|\1|p' release/pom.xml)"
+        version="${GIVEN:-${current%-SNAPSHOT}}"
+        if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "Version must be like 1.2.3: $version" >&2
+          exit 1
+        fi
+        IFS=. read -r major minor patch <<< "$version"
+        echo "release=$version" >> "$GITHUB_OUTPUT"
+        echo "next=$major.$minor.$((patch + 1))-SNAPSHOT" >> "$GITHUB_OUTPUT"
+
+    - name: Check the zip holds exactly the application's files
+      run: |
+        mvn -B -ntp -f release/pom.xml -Drevision=${{ steps.version.outputs.release }} package
+        release/check.sh
+
+    - name: Release to Maven Central
+      run: |
+        mvn -B -ntp -f release/pom.xml \
+          -Drevision=${{ steps.version.outputs.release }} \
+          -Dofficefloor-deploy=sonatype \
+          -Dgpg.passphrase="${GPG_PASSPHRASE}" \
+          clean deploy
+      env:
+        SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+        SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+        GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
+    - name: Tag, and move to the next snapshot
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git tag "v${{ steps.version.outputs.release }}"
+        sed -i "s|<revision>.*</revision>|<revision>${{ steps.version.outputs.next }}</revision>|" release/pom.xml
+        git commit -am "Move to ${{ steps.version.outputs.next }} after releasing ${{ steps.version.outputs.release }}"
+        git push origin "v${{ steps.version.outputs.release }}" HEAD:main

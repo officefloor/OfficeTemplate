@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	The files of a new application: everything in the repository, apart from
+	what is built, installed or only for releasing the template. The zip holds
+	them at its top, so it is unpacked straight into the application's folder.
+-->
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.2.0 https://maven.apache.org/xsd/assembly-2.2.0.xsd">
+	<id>template</id>
+	<formats>
+		<format>zip</format>
+	</formats>
+	<includeBaseDirectory>false</includeBaseDirectory>
+	<fileSets>
+		<fileSet>
+			<directory>${project.basedir}/..</directory>
+			<outputDirectory>/</outputDirectory>
+			<useDefaultExcludes>false</useDefaultExcludes>
+			<includes>
+				<include>.gitignore</include>
+				<include>**/*</include>
+			</includes>
+			<excludes>
+				<!-- Only for the template itself -->
+				<exclude>.git/**</exclude>
+				<exclude>.github/**</exclude>
+				<exclude>release/**</exclude>
+				<!-- Built or installed, as in .gitignore -->
+				<exclude>**/target/**</exclude>
+				<exclude>**/node_modules/**</exclude>
+				<exclude>**/dist/**</exclude>
+				<exclude>**/test-results/**</exclude>
+				<exclude>**/playwright-report/**</exclude>
+				<exclude>**/pnpm-workspace.yaml</exclude>
+				<exclude>.idea/**</exclude>
+				<exclude>**/*.iml</exclude>
+				<exclude>**/.classpath</exclude>
+				<exclude>**/.project</exclude>
+				<exclude>**/.settings/**</exclude>
+				<exclude>run-local</exclude>
+			</excludes>
+		</fileSet>
+		<!-- Run by the person, so kept able to run -->
+		<fileSet>
+			<directory>${project.basedir}/..</directory>
+			<outputDirectory>/</outputDirectory>
+			<includes>
+				<include>run-local</include>
+			</includes>
+			<fileMode>0755</fileMode>
+		</fileSet>
+	</fileSets>
+</assembly>
