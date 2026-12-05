@@ -17,7 +17,7 @@ OfficeAssistant writes this section when each change starts: how to work through
 | --- | --- |
 | `app` | The back end, in Java with OfficeFloor, run on AWS Lambda. `Application.java` adds each part the application uses and links each API path to its method |
 | `web` | The front end, in TypeScript with React, TanStack Router and TanStack Query, built by Vite. Each page is a file in `src/routes`. Calls to the back end are in `src/api.ts` |
-| `tests` | The black box tests, in Playwright: API tests in `api`, page tests in `web`, and their own data in `data` |
+| `tests` | The black box tests, in Playwright: API tests in `api`, page tests in `web`, and their own data in `data`, in the same folders as `seed` |
 | `seed` | The data the application starts with when run locally, so the person can try it as their customers would |
 | `changes` | The history of each change, in a folder named by when it started. OfficeAssistant writes it. Never change it, except to write the change's `requirements.json` |
 
@@ -32,6 +32,7 @@ Build with OfficeBuild's tools, never by running Maven or pnpm yourself:
 
 * `build` builds the application, and says what failed.
 * `check` builds the front end, then the back end, and runs every test.
+* `run` runs the application locally, as the person tries it, and `usage` asks what they did in it.
 
 OfficeAssistant runs the application for the person to try, saves each change, and deploys it. Never commit, push or deploy yourself.
 
@@ -50,7 +51,9 @@ OfficeAssistant runs the application for the person to try, saves each change, a
 The person tries each change and says what to change next. Each request refines what the requirements ask for.
 
 * Write no tests. The focus is a working application to try.
-* Keep the seed data in `seed` up to date with what the application needs, so every part can be tried.
+* Keep the seed data in `seed` up to date with what the application needs, so every part can be tried. When a change alters how the application keeps its data, change the seed data to fit, in the same change. `seed/README.md` gives its folders.
+* After changing the seed data, use `run` to check it loads. If it answers `seed_not_loaded`, correct the file and entry its message names, then run again.
+* To learn what the person tried, ask `usage`, such as `filter ispresent(usage) | stats count(*) by usage, prompt`. Each line names the prompt whose change was being tried.
 * Change only what the person asked for.
 
 ## At the release

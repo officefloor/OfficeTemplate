@@ -17,8 +17,11 @@
 		<compiler-version>3.16.0</compiler-version>
 		<surefire-version>3.6.1</surefire-version>
 		<dependency-version>3.8.1</dependency-version>
+		<exec-version>3.8.0</exec-version>
 	</properties>
 	<modules>
+		<!-- The front end first, as the back end runs and tests with it -->
+		<module>web</module>
 		<module>app</module>
 	</modules>
 	<dependencyManagement>
@@ -50,6 +53,11 @@
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-dependency-plugin</artifactId>
 					<version>${dependency-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>exec-maven-plugin</artifactId>
+					<version>${exec-version}</version>
 				</plugin>
 				<plugin>
 					<groupId>net.officefloor.build</groupId>

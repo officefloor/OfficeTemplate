@@ -21,10 +21,10 @@
 			<groupId>net.officefloor.cloud</groupId>
 			<artifactId>officecloud_lambda</artifactId>
 		</dependency>
-		<!-- Tests: AWS Emulator, and the local stand in for Lambda's address -->
+		<!-- Runs the application locally on AWS Emulator, for its tests and from an IDE with RunLocally, as officebuild:run does -->
 		<dependency>
-			<groupId>net.officefloor.cloud</groupId>
-			<artifactId>officecloud_awsemulator</artifactId>
+			<groupId>net.officefloor.build</groupId>
+			<artifactId>officebuild_run</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

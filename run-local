@@ -1,13 +1,14 @@
 #!/bin/sh
-# Runs the application locally, as on AWS, at https://localhost:8443.
-# Press Enter or Ctrl+C to stop.
+# Runs the application locally, as on AWS, at https://localhost:8443, on AWS
+# Emulator, as OfficeAssistant runs it to be tried. The emulator is kept
+# running, so the next run starts quickly. Press Ctrl+C to stop.
 #
-#   -Dapp.port=8443   port of the application
+#   -Dofficebuild.port=8443    port of the application
+#   -Dofficebuild.debug=5005   port a debugger attaches to the back end on
+#
+# From an IDE, run net.officefloor.build.run.RunLocally in the app module,
+# once built, with the same options.
 set -e
 cd "$(dirname "$0")"
-mvn -q -pl app -am install -DskipTests
-mvn -q -pl app test-compile dependency:build-classpath \
-	-Dmdep.includeScope=test -Dmdep.outputFile=target/classpath.txt
-exec java -Dapp.root=. "$@" \
-	-cp "app/target/test-classes:app/target/classes:$(cat app/target/classpath.txt)" \
-	app.RunLocal
+mvn -q install -DskipTests
+exec mvn -pl app officebuild:run "$@"
