@@ -26,6 +26,8 @@
 				<exclude>.git/**</exclude>
 				<exclude>.github/**</exclude>
 				<exclude>release/**</exclude>
+				<exclude>build-local.sh</exclude>
+				<exclude>test-local.sh</exclude>
 				<!-- Built or installed, as in .gitignore -->
 				<exclude>**/target/**</exclude>
 				<exclude>**/node_modules/**</exclude>
