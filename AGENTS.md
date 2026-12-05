@@ -5,6 +5,12 @@ Read this before working on the application, and follow it.
 The person you are working with is rarely technical.
 Speak in plain words, say what you changed and what they can now try.
 
+<!-- officeassistant:change -->
+## This change
+
+OfficeAssistant writes this section when each change starts: how to work through the change's questions with the person, and once they are answered, what to build. When it names a change, follow it before the rest of this guide.
+<!-- /officeassistant:change -->
+
 ## The application
 
 | Folder | Holds |
@@ -13,7 +19,7 @@ Speak in plain words, say what you changed and what they can now try.
 | `web` | The front end, in TypeScript with React, TanStack Router and TanStack Query, built by Vite. Each page is a file in `src/routes`. Calls to the back end are in `src/api.ts` |
 | `tests` | The black box tests, in Playwright: API tests in `api`, page tests in `web`, and their own data in `data` |
 | `seed` | The data the application starts with when run locally, so the person can try it as their customers would |
-| `changes` | The history of each change. OfficeAssistant writes it. Never change it |
+| `changes` | The history of each change, in a folder named by when it started. OfficeAssistant writes it. Never change it, except to write the change's `requirements.json` |
 
 Every API path is under `/api`. The front end takes every other path.
 The front end and the back end are served from one address, as on AWS, so the front end calls the back end with paths such as `/api/greeting`.
@@ -41,7 +47,7 @@ OfficeAssistant runs the application for the person to try, saves each change, a
 
 ## While prototyping
 
-The person tries each change and says what to change next.
+The person tries each change and says what to change next. Each request refines what the requirements ask for.
 
 * Write no tests. The focus is a working application to try.
 * Keep the seed data in `seed` up to date with what the application needs, so every part can be tried.
