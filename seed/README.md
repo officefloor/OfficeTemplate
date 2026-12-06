@@ -8,6 +8,9 @@ Each part of the application that holds data keeps its seed data in a folder of 
 | Folder | Holds |
 | --- | --- |
 | `store` | The key value store: `store/<table>.json`, each key with its fields, all text, such as `{ "order-1": { "status": "paid", "total": "12.50" } }`. A table with no file starts empty |
+| `users` | The users who can sign in: `users/<user pool>.json`, each user name with its password and groups, such as `{ "alice": { "password": "try-it-locally", "groups": [ "admin" ] } }`. Each group must be one of the application's roles |
+
+Seed passwords are only for trying the application on this computer, never a real person's.
 
 If seed data does not load, running the application fails with `seed_not_loaded`, naming the file and what is wrong.
 The black box tests keep their own copy in `tests/data`, in the same folders, loaded in place of this.

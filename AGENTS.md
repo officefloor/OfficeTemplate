@@ -200,7 +200,7 @@ OfficeAssistant runs the application for the person to try, saves each change, a
 * Front end packages are added with pnpm, never npm, at an exact version. Add one only when React and TanStack can not do the job.
 * Give each button and other action a `data-action` naming what it does in plain words, such as `data-action="add to cart"`, so how the person uses it is recorded by name. Never put what the person typed or a personal detail in it.
 * Never edit `web/src/routeTree.gen.ts`. Vite makes it from `web/src/routes`.
-* Never put a secret, password or key in the code or any file. OfficeCloud keeps secrets, and asks the person for them on its own page.
+* Never put a real secret, password or key in the code or any file. OfficeCloud keeps secrets, and asks the person for them on its own page. Only the seed users' passwords, in `seed/users`, are in a file, as they are only for trying the application on this computer.
 
 ## While prototyping
 
