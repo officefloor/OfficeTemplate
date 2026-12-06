@@ -214,8 +214,58 @@ The person tries each change and says what to change next. Each request refines 
 
 ## At the release
 
-OfficeAssistant asks for each stage of the release in turn.
+Once the person is happy with the change, they press release. OfficeAssistant then asks for each stage in turn, with an instruction naming it.
+It checks each stage itself, from the files and from `check`, and commits each that passes. Never commit yourself.
+A stage that fails is asked again, its instruction naming what failed, up to three tries in all. If it still fails, the change goes back to prototyping as it was.
 
-* **Tests.** Write black box tests for the change, from what the person asked for and from what they did while trying it. Test pages by what the person sees, such as a button's name or a field's label, never by how the page is built. Each test reads its data from `tests/data`, never from `seed`, so a change to the seed data never breaks a test. Update existing tests only where the change alters what they test.
-* **Clean code.** Make the change again cleanly, from the code before the change, so it passes every test.
-* **Security.** Check the code and the running application as a penetration test would, and fix every issue found.
+### Tests
+
+On the change's branch, as the tests must pass against what the person tried.
+
+* Write black box tests for the change, from what the person asked for and from what they did while trying it. Ask `usage` what they did.
+* Test pages by what the person sees, such as a button's name or a field's label, never by how the page is built.
+* Each test reads its data from `tests/data`, never from `seed`, so a change to the seed data never breaks a test.
+* Update existing tests only where the change alters what they test.
+
+It passes when the change adds or changes a file in `tests`, and `check` passes. It fails as `no_tests` or `check_failed`.
+
+### Clean code
+
+On the release branch, which starts from the code before the change, with `tests`, `seed` and the change's folder as the tests stage left them.
+
+* Read the prototype's whole change, as one diff, in `.release/prototype.diff`.
+* Make the change again cleanly, so it passes every test. Keep only what the change needs, and leave out what prototyping tried and dropped.
+* Never change `tests`. They are what the person agreed works.
+* Write `changes/<change>/release.json`, summing up the change for whoever reads its history:
+
+```json
+{
+  "version": 1,
+  "summary": "Customers can now order a cake for a chosen day, and see their orders."
+}
+```
+
+It passes when `tests` is as the tests stage left it, `release.json` has a summary, and `check` passes. It fails as `tests_changed`, `no_summary` or `check_failed`.
+
+### Security
+
+On the release branch.
+
+* Check the code and the running application as a penetration test would. `run` starts it, and the window's tools work it.
+* Fix every issue found. Add a test for a fix where it helps, but never change or remove a test already there.
+* Write `changes/<change>/security.json`, with each issue found, where it was, and whether it is fixed. With none found, `findings` is empty.
+
+```json
+{
+  "version": 1,
+  "findings": [
+    {
+      "issue": "Any signed in customer could read another customer's orders.",
+      "where": "GET /api/orders/{id}",
+      "fixed": true
+    }
+  ]
+}
+```
+
+It passes when every finding is fixed, no test already there is changed or removed, and `check` passes. It fails as `no_report`, `not_fixed`, `tests_changed` or `check_failed`.

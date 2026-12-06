@@ -7,5 +7,9 @@ Each change has a folder named by when it started, made on the change's own bran
 | --- | --- |
 | `questions.json` | The questions worked through with the person before building |
 | `requirements.json` | The answers, a summary of what is to be built, and who gave them |
+| `0001.json`, `0002.json`, ... | Each prompt while prototyping, who gave it, and the AI's response |
+| `0001.usage.jsonl`, ... | What the person did while trying each prompt's change |
+| `release.json` | The AI's summary of the change, written at the release |
+| `security.json` | What the security check found, and that each is fixed |
 
 A change's folder on `main` means the change was released.

@@ -8,3 +8,4 @@ playwright-report/
 .classpath
 .project
 .settings/
+.release/
