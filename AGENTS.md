@@ -193,8 +193,9 @@ OfficeAssistant runs the application for the person to try, saves each change, a
 
 ## Adding to the application
 
-* Add a part, such as sign in, a database, storage or email, only when the application needs it. Each part adds code and cost.
-* Each part comes from OfficeCloud. Add its dependency to `app/pom.xml` without a version, as the platform names every version, and add it in `Application.java`.
+* Add a part, such as sign in, storing data, files or email, only when the application needs it. Each part adds code and cost.
+* Use a component for each part rather than writing your own, as each is tested, runs locally and deploys to AWS. `list_components` lists them, with when to use each and whether the application already uses it. Hosting is always used, from this template.
+* Read a component's guide with `describe_component` before using it, and follow its rules. Add it with `add_component`, which names it in `app/pom.xml`, then add it in `Application.java` as its guide shows. A component the application has through another still needs adding.
 * Never add a version of a Java dependency, and never change `officebuild-version`.
 * Front end packages are added with pnpm, never npm, at an exact version. Add one only when React and TanStack can not do the job.
 * Give each button and other action a `data-action` naming what it does in plain words, such as `data-action="add to cart"`, so how the person uses it is recorded by name. Never put what the person typed or a personal detail in it.
