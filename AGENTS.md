@@ -15,7 +15,7 @@ OfficeAssistant writes this section when each change starts: how to work through
 
 | Folder | Holds |
 | --- | --- |
-| `app` | The back end, in Java with OfficeFloor, run on AWS Lambda. `Application.java` adds each part the application uses and links each API path to its method |
+| `app` | The back end, in Java with OfficeFloor, run on AWS Lambda. Each API path is a YAML file in `src/main/resources/officefloor/rest`, naming the class and method answering it. `Application.java` adds each part the application uses |
 | `web` | The front end, in TypeScript with React, TanStack Router and TanStack Query, built by Vite. Each page is a file in `src/routes`. Calls to the back end are in `src/api.ts` |
 | `tests` | The black box tests, in Playwright: API tests in `api`, page tests in `web`, and their own data in `data`, in the same folders as `seed` |
 | `seed` | The data the application starts with when run locally, so the person can try it as their customers would |
@@ -24,7 +24,162 @@ OfficeAssistant writes this section when each change starts: how to work through
 Every API path is under `/api`. The front end takes every other path.
 The front end and the back end are served from one address, as on AWS, so the front end calls the back end with paths such as `/api/greeting`.
 
-The application records how it is used, naming no one: each page, action, load time and error goes to `/api/alive`, which writes it to the application's log. OfficeCloud's Vite plugin adds this to every page. Never remove it or `/api/alive`.
+Each API path is configured in YAML, as The back end's API below describes.
+
+The application records how it is used, naming no one: each page, action, load time and error goes to `/api/alive`, which writes it to the application's log. OfficeCloud's Vite plugin adds this to every page. Never remove it or `api/alive.POST.yml`.
+
+## The back end's API
+
+Each API path is a pipeline of small function classes wired together in YAML.
+This follows OfficeFloor's own guide, https://officefloor.net/AGENTS.md, which is written for Spring Boot.
+This application is OfficeFloor without Spring, so where the two differ, follow this section.
+
+* Define each endpoint as a YAML file under `app/src/main/resources/officefloor/rest`, named `<path>.<METHOD>.yml`. Every path is under `api`, so `api/notes/{id}.PUT.yml` answers `PUT /api/notes/{id}`.
+* One small function class for each step. Join the steps with `next:` and `outputs:`.
+* Configure OfficeFloor only in YAML. Never add an `application.woof` file, or any other of OfficeFloor's XML configuration. It is kept only for OfficeFloor's own older tests.
+* Never add Spring, its starter, `@RestController`, `@GetMapping`, `@PathVariable`, `@RequestBody`, `@Valid`, `ResponseEntity` or `@Transactional`. None of them work here.
+
+### Worked example: `PUT /api/notes/{id}`
+
+The whole shape of an endpoint. The sections after it are the reference.
+
+`app/src/main/resources/officefloor/rest/api/notes/{id}.PUT.yml`
+
+```yaml
+# The first step runs first. Validate before Load, so an invalid body is a 400,
+# not hidden by a 404 for a missing note.
+validate:
+  class: app.note.ValidateNote
+  next: load
+load:
+  class: app.note.LoadNote
+  next: apply
+apply:
+  class: app.note.ApplyNote
+  outputs:
+    unchanged: respondUnchanged
+  next: respond
+respond:
+  class: app.note.RespondWithNote
+respondUnchanged:
+  class: app.note.RespondWithNoContent
+```
+
+```java
+@HttpObject // the request's body, parsed from JSON, once for each request
+public class NoteRequest {
+	public String text;
+}
+
+// One public method each. State moves by Out<T> (set) to @Val (read), matched by type.
+public class ValidateNote {
+	public void validate(NoteRequest request) throws InvalidNoteException {
+		if ((request.text == null) || request.text.isBlank()) {
+			throw new InvalidNoteException("A note needs text"); // handled below
+		}
+	}
+}
+public class LoadNote {
+	public void load(@HttpPathParameter("id") String id, NoteStore store, Out<Note> noteOut)
+			throws NoteNotFoundException {
+		Note note = store.find(id);
+		if (note == null) {
+			throw new NoteNotFoundException(id); // handled below
+		}
+		noteOut.set(note);
+	}
+}
+public class ApplyNote { // @Val gives the stored object, not a copy, so change it in place
+	@FunctionalInterface
+	public interface Unchanged {
+		void unchanged();
+	}
+
+	public void apply(NoteRequest request, @Val Note note, @HttpQueryParameter("tag") String tag,
+			@Flow("unchanged") Unchanged unchanged) {
+		if (request.text.equals(note.text)) {
+			unchanged.unchanged(); // takes the branch, so next is not run
+			return;
+		}
+		note.text = request.text;
+		note.tag = tag;
+	}
+}
+public class RespondWithNote {
+	public void respond(@Val Note note, ObjectResponse<NoteResponse> response) {
+		response.send(NoteResponse.from(note)); // this step responds, 200 by default
+	}
+}
+public class RespondWithNoContent {
+	public void respond(ServerHttpConnection connection) {
+		connection.getResponse().setStatus(HttpStatus.NO_CONTENT);
+	}
+}
+```
+
+`app/src/main/resources/officefloor/escalation/app.note.NoteNotFoundException.yml`
+
+```yaml
+handle:
+  class: app.note.HandleNoteNotFound
+```
+
+```java
+public class HandleNoteNotFound {
+	public void handle(@Parameter NoteNotFoundException ex,
+			@HttpResponse(status = 404) ObjectResponse<Problem> response) {
+		response.send(new Problem(ex.getMessage()));
+	}
+}
+```
+
+`InvalidNoteException` has a handler the same way, answering 400.
+
+### Step wiring
+
+Each top level YAML entry is a step, named as you choose. The first is where the endpoint starts.
+`class:` names the function. **Give each function class exactly one public method.** Several public methods fail the build, unless every reference adds `method:`.
+
+* `next: <step>` runs that step afterwards. This step's return value arrives there as `@Parameter T`.
+* `outputs: { <name>: <step> }` gives branches. Declare a `@FunctionalInterface` parameter annotated `@Flow("<name>")`, and call it to take the branch. Taking a branch skips `next`.
+
+### Function parameters
+
+Declare only what the step needs. They are given by what they are:
+
+* `@HttpPathParameter("id")`, `@HttpQueryParameter("tag")`, `@HttpHeaderParameter` and `@HttpCookieParameter`, from `net.officefloor.web`, give the request's values as `String`.
+* The request's body: a class annotated `@HttpObject`, parsed from JSON. Any step may declare it, and each gets the same object, parsed once. **Never publish the body with `Out<T>`.** It is already shared, and the build fails with "Managed Object ... already added".
+* Objects the steps use, in place of Spring's beans: each a YAML file in `app/src/main/resources/officefloor/objects`, such as `NoteStore.yml` holding `managed-object:` with `class: app.note.NoteStore`, given to each step by its type. OfficeCloud's parts, added in `Application.java`, give their own.
+* `ObjectResponse<T>`, from `net.officefloor.web`, sends the response with `response.send(dto)`. This is how a step responds, with 200. For another status, annotate it, such as `@HttpResponse(status = 201) ObjectResponse<T>`. For no body, set the status on `ServerHttpConnection`, as `RespondWithNoContent` does.
+* `@Parameter T`, from `net.officefloor.plugin.section.clazz`, is the previous step's return value, a `@Flow` argument, or a thrown exception being handled.
+
+### Passing state between steps: `Out<T>` and `@Val`
+
+Steps do not call each other. Beyond the single `@Parameter` hand off, publish state into a variable, from `net.officefloor.plugin.variable`:
+
+* The step making it declares `Out<T>` and calls `set(...)`. A step using it declares `@Val T`.
+* Matching is **by type**, so two variables of the same type in one pipeline each need a `@Qualifier` annotation to tell them apart.
+* `@Val` gives the same object that was stored, **not a copy**. So an `Apply` step changes the entity in place, and later steps see the change.
+
+### Naming
+
+A verb and the entity: `Load<E>` fetches by a path parameter, publishes `Out<E>`, and throws when it is missing. `Build<E>` makes one from the body. `Validate<E>` checks the body. `Apply<E>` changes it. `Save<E>`, `Delete<E>`. `RespondWith<E>` answers 200, `RespondWith<E>Created` 201, and `RespondWithNoContent` 204.
+
+Keep the request and response classes at the edges: the body comes in at the first step, and the response class goes out at the responder. Steps in between work with entities.
+
+### Validation
+
+There is no `@Valid`. The `Validate` step checks the body in plain Java, and throws a checked exception when it is wrong, which a handler answers with 400. Put it first, or a missing note answers 404 before an invalid body can answer 400.
+
+### Errors
+
+Functions throw, and handlers respond. The exception must be **checked**, extending `Exception`, so it is in the `throws` clause.
+Put the handler in `app/src/main/resources/officefloor/escalation/<fully.qualified.ExceptionClass>.yml`. It takes the exception as `@Parameter` and responds through `ObjectResponse`, with `@HttpResponse` giving the status. The most specific handler is used.
+
+### Calling the API
+
+As on AWS, where CloudFront signs each request to the back end, a `POST` or `PUT` is refused with 403 unless it carries the SHA 256 of its body.
+So pages call the API with `send` in `web/src/api.ts`, and tests with `send` in `tests/send.ts`, which add it. Never call `fetch` with a body directly.
 
 ## Building
 

@@ -1,0 +1,4 @@
+# GET /api/greeting, answered by GreetingApi
+service:
+  class: app.GreetingApi
+  method: greeting
