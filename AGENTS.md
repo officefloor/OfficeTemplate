@@ -265,6 +265,7 @@ It passes when `tests` is as the tests stage left it, `release.json` has a summa
 On the release branch. Attack the application as a person trying to break in would, then fix what you find.
 
 * `run` starts the application on this computer, with the seed data loaded afresh, so nothing real is harmed. Never attack the application where it is deployed.
+* Each request the application answers while `run` runs it is recorded, with the seed user who made it, so attack it at the address `run` gives, signing in through the sign in endpoints. Each attack in `security.json` is checked to have been made.
 * Attack every endpoint in `officefloor/rest`, such as `GET /api/orders/{id}` for `api/orders/{id}.GET.yml`:
   * signed out;
   * as a seed user of each role in `seed/users`, signing in with their passwords, including a user without the endpoint's role;
@@ -300,4 +301,4 @@ On the release branch. Attack the application as a person trying to break in wou
 A finding not fixed at or above `high`, yours or the tools', gets one follow up, naming only those findings. Fix only them, without looking for more.
 The tools' findings below `high` are kept in `changes/<change>/security-found.json`, for a later change.
 
-It passes when every endpoint was attacked signed out and as a seed user of each role, each fix names its test in `tests`, no test already there is changed or removed, nothing at or above `high` is left not fixed, and `check` passes. It fails as `no_report`, `not_attacked`, `no_test`, `not_fixed`, `tests_changed`, `check_failed` or `quality_failed`.
+It passes when every endpoint was attacked signed out and as a seed user of each role, and each attack reported was made, each fix names its test in `tests`, no test already there is changed or removed, nothing at or above `high` is left not fixed, and `check` passes. It fails as `no_report`, `not_attacked`, `no_test`, `not_fixed`, `tests_changed`, `check_failed` or `quality_failed`.
