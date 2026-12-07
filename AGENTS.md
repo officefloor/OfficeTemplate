@@ -262,23 +262,42 @@ It passes when `tests` is as the tests stage left it, `release.json` has a summa
 
 ### Security
 
-On the release branch.
+On the release branch. Attack the application as a person trying to break in would, then fix what you find.
 
-* Check the code and the running application as a penetration test would. `run` starts it, and the window's tools work it.
-* Fix every issue found. Add a test for a fix where it helps, but never change or remove a test already there.
-* Write `changes/<change>/security.json`, with each issue found, where it was, and whether it is fixed. With none found, `findings` is empty.
+* `run` starts the application on this computer, with the seed data loaded afresh, so nothing real is harmed. Never attack the application where it is deployed.
+* Attack every endpoint in `officefloor/rest`, such as `GET /api/orders/{id}` for `api/orders/{id}.GET.yml`:
+  * signed out;
+  * as a seed user of each role in `seed/users`, signing in with their passwords, including a user without the endpoint's role;
+  * as one user reaching another user's data, such as by changing an identifier;
+  * with input that is malformed, oversized, or injected, such as into a query.
+* Try the pages too, with the window's tools, for what a person enters being run as code in another person's page.
+* Read the code for what an attack would miss.
+* Fix every issue found. Each fix gets a black box test in `tests` repeating its attack, so the hole can not quietly open again. Never change or remove a test already there.
+* Write `changes/<change>/security.json`:
+  * `attacks`: each attack, the endpoint as named above, who it was tried as, `signed_out` or a seed user's name, what was tried, and its `outcome`: `refused`, `allowed` when that is right, or `issue`.
+  * `findings`: each issue found, where it was, its `severity`, `critical`, `high`, `medium` or `low`, whether it is `fixed`, and, when fixed, the `test` repeating its attack. With none found, `findings` is empty.
 
 ```json
 {
   "version": 1,
+  "attacks": [
+    { "endpoint": "GET /api/orders/{id}", "as": "signed_out", "tried": "Read an order", "outcome": "refused" },
+    { "endpoint": "GET /api/orders/{id}", "as": "alice", "tried": "Read bob's order by its id", "outcome": "issue" }
+  ],
   "findings": [
     {
       "issue": "Any signed in customer could read another customer's orders.",
       "where": "GET /api/orders/{id}",
-      "fixed": true
+      "severity": "high",
+      "fixed": true,
+      "test": "tests/api/orders-security.spec.ts"
     }
   ]
 }
 ```
 
-It passes when every finding is fixed, no test already there is changed or removed, and `check` passes. It fails as `no_report`, `not_fixed`, `tests_changed`, `check_failed` or `quality_failed`.
+`check` also runs security tools, such as for secrets left in the code, and its rules for the code's quality include security rules.
+A finding not fixed at or above `high`, yours or the tools', gets one follow up, naming only those findings. Fix only them, without looking for more.
+The tools' findings below `high` are kept in `changes/<change>/security-found.json`, for a later change.
+
+It passes when every endpoint was attacked signed out and as a seed user of each role, each fix names its test in `tests`, no test already there is changed or removed, nothing at or above `high` is left not fixed, and `check` passes. It fails as `no_report`, `not_attacked`, `no_test`, `not_fixed`, `tests_changed`, `check_failed` or `quality_failed`.
