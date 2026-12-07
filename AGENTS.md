@@ -185,8 +185,8 @@ So pages call the API with `send` in `web/src/api.ts`, and tests with `send` in 
 
 Build with OfficeBuild's tools, never by running Maven or pnpm yourself:
 
-* `build` builds the application, and says what failed.
-* `check` builds the front end, then the back end, and runs every test. Then it checks the quality of the code, unless given `quality` false. See Code quality.
+* `build` builds the application, and says what failed. While prototyping it runs no tests.
+* `check` builds the front end, then the back end, and runs every test. Then it checks the quality of the code, unless given `quality` false. See Code quality. It is offered only at the release.
 * `run` runs the application locally, as the person tries it, and `usage` asks what they did in it.
 
 OfficeAssistant runs the application for the person to try, saves each change, and deploys it. Never commit, push or deploy yourself.
@@ -214,7 +214,11 @@ OfficeAssistant runs the application for the person to try, saves each change, a
 
 The person tries each change and says what to change next. Each request refines what the requirements ask for.
 
-* Write no tests. The focus is a working application to try.
+Quick turns are what matter now, so the person sees each change as soon as can be. Quality is checked at the release, so nothing breaks before going live.
+
+* Write no tests, and run none. `build` runs no tests while prototyping, and `check` is not offered. The focus is a working application to try.
+* The person's trying checks each change. OfficeAssistant runs the application for them once your turn ends, so there is no need to run it yourself, unless to check the seed data loads.
+* When the person says something is not working, look at the application in its window with the window's tools, such as its page and what it shows, find why, and fix it.
 * Keep the seed data in `seed` up to date with what the application needs, so every part can be tried. When a change alters how the application keeps its data, change the seed data to fit, in the same change. `seed/README.md` gives its folders.
 * After changing the seed data, use `run` to check it loads. If it answers `seed_not_loaded`, correct the file and entry its message names, then run again.
 * To learn what the person tried, ask `usage`, such as `filter ispresent(usage) | stats count(*) by usage, prompt`. Each line names the prompt whose change was being tried.
