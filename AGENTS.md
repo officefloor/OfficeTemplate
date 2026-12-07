@@ -233,6 +233,7 @@ On the change's branch, as the tests must pass against what the person tried.
 * Write black box tests for the change, from what the person asked for and from what they did while trying it. Ask `usage` what they did.
 * Test pages by what the person sees, such as a button's name or a field's label, never by how the page is built.
 * Each test reads its data from `tests/data`, never from `seed`, so a change to the seed data never breaks a test.
+* Import `test` and `expect` from `tests/fixtures.ts`, never from `@playwright/test`, so what the pages run is measured when OfficeAssistant measures how much of the change the tests run.
 * Update existing tests only where the change alters what they test.
 * At least one test must fail without the change. A test that passes either way tests nothing of it.
 * A change that only alters how the application looks, such as colours, wording or placement, or only its configuration, may need no new test. Then write `changes/<change>/tests.json` instead, as `{ "version": 1, "reason": "looks_only" }`, or with the reason `configuration_only`. Every test already there must still pass.

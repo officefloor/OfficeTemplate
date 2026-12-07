@@ -12,5 +12,6 @@ Each change has a folder named by when it started, made on the change's own bran
 | `tests.json` | Why the change needs no new test, when it only alters how the application looks or its configuration, written at the release |
 | `release.json` | The AI's summary of the change, written at the release |
 | `security.json` | What the security check found, and that each is fixed |
+| `quality.json` | How much of the change the tests run: of the lines of code it adds or changes, how many the tests run, for the back end and the front end each. Recorded by OfficeAssistant at the release |
 
 A change's folder on `main` means the change was released.
