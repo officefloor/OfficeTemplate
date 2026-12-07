@@ -298,7 +298,7 @@ On the release branch. Attack the application as a person trying to break in wou
 ```
 
 `check` also runs security tools, such as for secrets left in the code, and its rules for the code's quality include security rules.
-A finding not fixed at or above `high`, yours or the tools', gets one follow up, naming only those findings. Fix only them, without looking for more.
-The tools' findings below `high` are kept in `changes/<change>/security-found.json`, for a later change.
+A finding not fixed at or above the severity followed up, `high` unless the instruction names another, yours or the tools', gets one follow up, naming only those findings. Fix only them, without looking for more.
+The tools' findings below it are kept in `changes/<change>/security-found.json`, for a later change.
 
-It passes when every endpoint was attacked signed out and as a seed user of each role, and each attack reported was made, each fix names its test in `tests`, no test already there is changed or removed, nothing at or above `high` is left not fixed, and `check` passes. It fails as `no_report`, `not_attacked`, `no_test`, `not_fixed`, `tests_changed`, `check_failed` or `quality_failed`.
+It passes when every endpoint was attacked signed out and as a seed user of each role, and each attack reported was made, each fix names its test in `tests`, no test already there is changed or removed, nothing at or above the severity followed up is left not fixed, and `check` passes. It fails as `no_report`, `not_attacked`, `no_test`, `not_fixed`, `tests_changed`, `check_failed` or `quality_failed`.
