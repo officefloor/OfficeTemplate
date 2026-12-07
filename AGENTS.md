@@ -186,10 +186,18 @@ So pages call the API with `send` in `web/src/api.ts`, and tests with `send` in 
 Build with OfficeBuild's tools, never by running Maven or pnpm yourself:
 
 * `build` builds the application, and says what failed.
-* `check` builds the front end, then the back end, and runs every test.
+* `check` builds the front end, then the back end, and runs every test. Then it checks the quality of the code, unless given `quality` false. See Code quality.
 * `run` runs the application locally, as the person tries it, and `usage` asks what they did in it.
 
 OfficeAssistant runs the application for the person to try, saves each change, and deploys it. Never commit, push or deploy yourself.
+
+## Code quality
+
+`check` checks the quality of the code with OfficeBuild's rules: PMD for the back end's Java, and ESLint for the front end, which it formats with Prettier first. It gives each problem with its file, line and rule.
+
+* The rules are OfficeBuild's, not the application's, so they can not be changed. Fix each problem it gives.
+* Never turn a rule off in the code, with `@SuppressWarnings`, `NOPMD`, an `eslint-disable` comment or a `@ts-` comment. Each is itself a problem.
+* The front end is formatted for you, so never spend effort on spaces or quotes.
 
 ## Adding to the application
 
@@ -229,6 +237,8 @@ On the change's branch, as the tests must pass against what the person tried.
 * At least one test must fail without the change. A test that passes either way tests nothing of it.
 * A change that only alters how the application looks, such as colours, wording or placement, or only its configuration, may need no new test. Then write `changes/<change>/tests.json` instead, as `{ "version": 1, "reason": "looks_only" }`, or with the reason `configuration_only`. Every test already there must still pass.
 
+Use `check` with `quality` false, as the prototype's code is made clean in the next stage, where its quality is checked.
+
 It passes when the change adds or changes a file in `tests`, `check` passes, and at least one test fails when OfficeAssistant runs them against the code before the change. Or when there is no new test and `tests.json` gives one of its reasons, and `check` passes. It fails as `no_tests`, `check_failed`, `not_testing_change`, or `not_checked` when the tests could not be run against the code before the change. Released tests must run, so make them run with only the code and data of the application.
 
 ### Clean code
@@ -236,7 +246,7 @@ It passes when the change adds or changes a file in `tests`, `check` passes, and
 On the release branch, which starts from the code before the change, with `tests`, `seed` and the change's folder as the tests stage left them.
 
 * Read the prototype's whole change, as one diff, in `.release/prototype.diff`.
-* Make the change again cleanly, so it passes every test. Keep only what the change needs, and leave out what prototyping tried and dropped.
+* Make the change again cleanly, so it passes every test and the quality of the code, as Code quality says. Keep only what the change needs, and leave out what prototyping tried and dropped.
 * Never change `tests`. They are what the person agreed works.
 * Write `changes/<change>/release.json`, summing up the change for whoever reads its history:
 
@@ -247,7 +257,7 @@ On the release branch, which starts from the code before the change, with `tests
 }
 ```
 
-It passes when `tests` is as the tests stage left it, `release.json` has a summary, and `check` passes. It fails as `tests_changed`, `no_summary` or `check_failed`.
+It passes when `tests` is as the tests stage left it, `release.json` has a summary, and `check` passes. It fails as `tests_changed`, `no_summary`, `check_failed`, or `quality_failed` when the tests pass but the quality of the code does not.
 
 ### Security
 
@@ -270,4 +280,4 @@ On the release branch.
 }
 ```
 
-It passes when every finding is fixed, no test already there is changed or removed, and `check` passes. It fails as `no_report`, `not_fixed`, `tests_changed` or `check_failed`.
+It passes when every finding is fixed, no test already there is changed or removed, and `check` passes. It fails as `no_report`, `not_fixed`, `tests_changed`, `check_failed` or `quality_failed`.
