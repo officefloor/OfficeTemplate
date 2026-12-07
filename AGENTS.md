@@ -226,8 +226,10 @@ On the change's branch, as the tests must pass against what the person tried.
 * Test pages by what the person sees, such as a button's name or a field's label, never by how the page is built.
 * Each test reads its data from `tests/data`, never from `seed`, so a change to the seed data never breaks a test.
 * Update existing tests only where the change alters what they test.
+* At least one test must fail without the change. A test that passes either way tests nothing of it.
+* A change that only alters how the application looks, such as colours, wording or placement, or only its configuration, may need no new test. Then write `changes/<change>/tests.json` instead, as `{ "version": 1, "reason": "looks_only" }`, or with the reason `configuration_only`. Every test already there must still pass.
 
-It passes when the change adds or changes a file in `tests`, and `check` passes. It fails as `no_tests` or `check_failed`.
+It passes when the change adds or changes a file in `tests`, `check` passes, and at least one test fails when OfficeAssistant runs them against the code before the change. Or when there is no new test and `tests.json` gives one of its reasons, and `check` passes. It fails as `no_tests`, `check_failed`, `not_testing_change`, or `not_checked` when the tests could not be run against the code before the change. Released tests must run, so make them run with only the code and data of the application.
 
 ### Clean code
 
