@@ -268,11 +268,13 @@ It passes when `tests` is as the tests stage left it, `release.json` has a summa
 
 On the release branch. Attack the application as a person trying to break in would, then fix what you find.
 
-* `run` starts the application on this computer, with the seed data loaded afresh, so nothing real is harmed. Never attack the application where it is deployed.
-* Each request the application answers while `run` runs it is recorded, with the seed user who made it, so attack it at the address `run` gives, signing in through the sign in endpoints. Each attack in `security.json` is checked to have been made.
+* The application is running on this computer as the stage starts, with its window open and the seed data loaded afresh, so nothing real is harmed. Should it not be, `run` starts it. Never attack the application where it is deployed.
+* Attack the back end with `request`, which sends one request to the running application, and only there. Give `as`: `signed_out`, or a seed user's name from `seed/users`. Given a name, `request` signs that user in and keeps their session, only so you have a session to attack the endpoints with. Building stops the application, so `run` it again after a fix before attacking again.
+* Attack the sign in yourself, as it is the page most attacked. Each seed user's name and password are in `seed/users`. In the window, sign in on the page as a person would, and try what a person trying to break in would: wrong passwords, unknown users, injected or oversized input, and whether the answers tell which users exist. With `request` as `signed_out`, send to the sign in endpoint directly the same way. Signing in as a seed user in the window is how you try the pages as that user.
+* Each request the application answers is recorded, with who made it. Each attack in `security.json` is checked to have been made.
 * Attack every endpoint in `officefloor/rest`, such as `GET /api/orders/{id}` for `api/orders/{id}.GET.yml`:
   * signed out;
-  * as a seed user of each role in `seed/users`, signing in with their passwords, including a user without the endpoint's role;
+  * as a seed user of each role in `seed/users`, including a user without the endpoint's role;
   * as one user reaching another user's data, such as by changing an identifier;
   * with input that is malformed, oversized, or injected, such as into a query.
 * Try the pages too, with the window's tools, for what a person enters being run as code in another person's page.
