@@ -20,6 +20,7 @@ OfficeAssistant writes this section when each change starts: how to work through
 | `tests` | The black box tests, in Playwright: API tests in `api`, page tests in `web`, and their own data in `data`, in the same folders as `seed` |
 | `seed` | The data the application starts with when run locally, so the person can try it as their customers would |
 | `changes` | The history of each change, in a folder named by when it started. OfficeAssistant writes it. Never change it, except to write the change's `requirements.json` |
+| `live.json` | Where the application is live, once it has gone live, such as `{ "version": 1, "address": "https://..." }`. OfficeAssistant writes it as it goes live. Never change it |
 
 Every API path is under `/api`. The front end takes every other path.
 The front end and the back end are served from one address, as on AWS, so the front end calls the back end with paths such as `/api/greeting`.
