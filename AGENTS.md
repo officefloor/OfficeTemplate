@@ -249,7 +249,7 @@ It passes when the change adds or changes a file in `tests`, `check` passes, and
 
 ### Clean code
 
-On the release branch, which starts from the code before the change, with `tests`, `seed` and the change's folder as the tests stage left them.
+On the release branch, which starts from the code before the change, with `tests`, `seed` and the change's folder as the tests stage left them, and the lock files as the prototype's tools wrote them. The diff leaves the lock files out.
 
 * Read the prototype's whole change, as one diff, in `.release/prototype.diff`.
 * Make the change again cleanly, so it passes every test and the quality of the code, as Code quality says. Keep only what the change needs, and leave out what prototyping tried and dropped.
