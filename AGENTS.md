@@ -212,6 +212,16 @@ OfficeAssistant runs the application for the person to try, saves each change, a
 * Never edit `web/src/routeTree.gen.ts`. Vite makes it from `web/src/routes`.
 * Never put a real secret, password or key in the code or any file. OfficeCloud keeps secrets, and asks the person for them on its own page. Only the seed users' passwords, in `seed/users`, are in a file, as they are only for trying the application on this computer.
 
+## Changing what is kept
+
+Once live, the application keeps its people's data in AWS, and every change after must still read it.
+`main` holds only what has gone live, so what is kept there is released.
+
+* Keep the shape of each entry in the key value store that is on `main`: the form of its key and the names of its fields. Add fields, and keys of a new kind. Never rename or remove a field, never change the form of a key, and never change what a field holds, such as a total from dollars to cents.
+* Read a field added later with its default, as an entry kept before it has none. When a field must truly change, add the new one beside the old, and read the old one while the new one is missing. The store's guide, from `describe_component`, shows how.
+* A field or key added in this change, not yet on `main`, may still be changed.
+* Keep every field and key on `main` in the seed data in `seed/store`, so it shows the shape that is live, and keep an entry without each field added later, so its default is tried.
+
 ## Running costs
 
 Once live, the application runs in the person's own AWS account, and they pay for what it uses.
@@ -232,7 +242,7 @@ Quick turns are what matter now, so the person sees each change as soon as can b
 * Write no tests, and run none. `build` runs no tests while prototyping, and `check` is not offered. The focus is a working application to try.
 * The person's trying checks each change. OfficeAssistant runs the application for them once your turn ends, so there is no need to run it yourself, unless to check the seed data loads.
 * When the person says something is not working, look at the application in its window with the window's tools, such as its page and what it shows, find why, and fix it.
-* Keep the seed data in `seed` up to date with what the application needs, so every part can be tried. When a change alters how the application keeps its data, change the seed data to fit, in the same change. `seed/README.md` gives its folders.
+* Keep the seed data in `seed` up to date with what the application needs, so every part can be tried. When a change adds to what the application keeps, add it to the seed data, in the same change, removing nothing already on `main`, as Changing what is kept says. `seed/README.md` gives its folders.
 * After changing the seed data, use `run` to check it loads. If it answers `seed_not_loaded`, correct the file and entry its message names, then run again.
 * To learn what the person tried, ask `usage`, such as `filter ispresent(usage) | stats count(*) by usage, prompt`. Each line names the prompt whose change was being tried.
 * Change only what the person asked for.
