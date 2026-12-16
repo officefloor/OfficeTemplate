@@ -189,6 +189,7 @@ Build with OfficeBuild's tools, never by running Maven or pnpm yourself:
 * `build` builds the application, and says what failed. While prototyping it runs no tests.
 * `check` builds the front end, then the back end, and runs every test. Then it checks the quality of the code, unless given `quality` false. See Code quality. It is offered only at the release.
 * `run` runs the application locally, as the person tries it, and `usage` asks what they did in it.
+* `costs` gives what the person's AWS account costs to run. See Running costs.
 
 OfficeAssistant runs the application for the person to try, saves each change, and deploys it. Never commit, push or deploy yourself.
 
@@ -210,6 +211,17 @@ OfficeAssistant runs the application for the person to try, saves each change, a
 * Give each button and other action a `data-action` naming what it does in plain words, such as `data-action="add to cart"`, so how the person uses it is recorded by name. Never put what the person typed or a personal detail in it.
 * Never edit `web/src/routeTree.gen.ts`. Vite makes it from `web/src/routes`.
 * Never put a real secret, password or key in the code or any file. OfficeCloud keeps secrets, and asks the person for them on its own page. Only the seed users' passwords, in `seed/users`, are in a file, as they are only for trying the application on this computer.
+
+## Running costs
+
+Once live, the application runs in the person's own AWS account, and they pay for what it uses.
+While prototyping it costs nothing, as it runs on this computer.
+
+* Before a choice that changes what the application uses on AWS, such as adding a component or changing how data is kept, ask `costs`.
+* Then say in plain words what the change may cost to run, from the services the component's guide lists. Where there is a choice, choose what stays within AWS's free allowances.
+* Every figure is AWS's own. Never work out a price or a sum yourself, as AWS's prices change.
+* When `costs` answers `billing_page`, only the person can see their costs, on AWS's Billing page at the address it gives. Send them there, and say that a spend limit set there can pause the application once it is reached.
+* When it answers `not_read`, AWS is not yet connected, so say only which services the change uses.
 
 ## While prototyping
 
