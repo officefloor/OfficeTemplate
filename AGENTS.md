@@ -276,6 +276,7 @@ On the release branch, which starts from the code before the change, with `tests
 * Read the prototype's whole change, as one diff, in `.release/prototype.diff`.
 * Make the change again cleanly, so it passes every test and the quality of the code, as Code quality says. Keep only what the change needs, and leave out what prototyping tried and dropped.
 * Never change `tests`. They are what the person agreed works.
+* Keep every field and key of `seed/store` on `main`, and read what is already kept, as Changing what is kept says.
 * Write `changes/<change>/release.json`, summing up the change for whoever reads its history:
 
 ```json
@@ -285,7 +286,7 @@ On the release branch, which starts from the code before the change, with `tests
 }
 ```
 
-It passes when `tests` is as the tests stage left it, `release.json` has a summary, and `check` passes. It fails as `tests_changed`, `no_summary`, `check_failed`, or `quality_failed` when the tests pass but the quality of the code does not.
+It passes when `tests` is as the tests stage left it, `seed/store` keeps every field and key on `main`, `release.json` has a summary, and `check` passes. It fails as `tests_changed`, `store_shape_changed`, `no_summary`, `check_failed`, or `quality_failed` when the tests pass but the quality of the code does not.
 
 ### Security
 
