@@ -222,6 +222,16 @@ Once live, the application keeps its people's data in AWS, and every change afte
 * A field or key added in this change, not yet on `main`, may still be changed.
 * Keep every field and key on `main` in the seed data in `seed/store`, so it shows the shape that is live, and keep an entry without each field added later, so its default is tried.
 
+The database's tables are made only by its migrations, in `app/src/main/resources/db/migration`, which the deploy applies while the code that is live keeps running. So the live code must still run on what a release adds. The database's guide, from `describe_component`, shows how.
+
+* Write a new migration for each change to the tables. Never change a migration on `main`, as it is already applied, and never let Hibernate make the tables.
+* Each migration is one change: a table, a column or an index, or changes to data only. Never two changes to the tables, nor one with data, as DSQL applies each migration whole or not at all.
+* Only add to the tables. Add a column allowing nulls and with no default, as DSQL refuses either, and read an empty value as its default. Never rename a table or column. When a column's type must change, add a new column beside it, and read the old one while the new one is empty.
+* Remove a table or column only in a later release, once a release whose code no longer maps it is live. Stop mapping it in one release, then remove it in the next.
+* Make each index with `CREATE INDEX ASYNC`, in a migration of its own.
+* A migration added in this change, not yet on `main`, may still be changed.
+* Keep the seed data in `seed/database` matching the migrations, and keep a row without each column added later, so its default is tried.
+
 ## Running costs
 
 Once live, the application runs in the person's own AWS account, and they pay for what it uses.
@@ -286,7 +296,9 @@ On the release branch, which starts from the code before the change, with `tests
 }
 ```
 
-It passes when `tests` is as the tests stage left it, `seed/store` keeps every field and key on `main`, `release.json` has a summary, and `check` passes. It fails as `tests_changed`, `store_shape_changed`, `no_summary`, `check_failed`, or `quality_failed` when the tests pass but the quality of the code does not.
+It passes when `tests` is as the tests stage left it, `seed/store` keeps every field and key on `main`, the migrations can be applied while the code that is live keeps running, `release.json` has a summary, and `check` passes. It fails as `tests_changed`, `store_shape_changed`, `no_summary`, `check_failed`, or `quality_failed` when the tests pass but the quality of the code does not.
+
+Once the application is live with a database, OfficeAssistant checks the migrations against the code that is live, as the release migrates before the new code answers. Each migration on `main` must be kept as it is, or it fails as `migration_changed` or `migration_missing`. A new migration older than one applied fails as `migration_out_of_order`, and one DSQL refuses as `migration_refused`. After each new migration, the code that is live must still match the tables, or it fails as `schema_cleaned_too_soon`: keep what it maps, stop mapping it in this release, and remove it in a later one. The tables made from the database's level must match those made from empty, or it fails as `schema_path_differs`. When they could not be checked, it fails as `schema_not_checked`. The message after the status names the migration.
 
 ### Security
 
