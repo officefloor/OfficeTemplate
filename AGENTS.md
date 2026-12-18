@@ -302,6 +302,8 @@ It passes when `tests` is as the tests stage left it, `seed/store` keeps every f
 
 Once the application is live with a database, OfficeAssistant checks the migrations against the code that is live, as the release migrates before the new code answers. What is live is read from AWS as the release starts. Each migration live, or on `main`, must be kept as it is, or it fails as `migration_changed` or `migration_missing`. A new migration older than one applied fails as `migration_out_of_order`, and one DSQL refuses as `migration_refused`. After each new migration, the code that is live must still match the tables, or it fails as `schema_cleaned_too_soon`: keep what it maps, stop mapping it in this release, and remove it in a later one. The tables made from the database's level must match those made from empty, or it fails as `schema_path_differs`. When they could not be checked, it fails as `schema_not_checked`. The message after the status names the migration.
 
+The store's shape and the migrations are checked again after the security stage and after each fix in final review, with the same statuses, so a fix keeps them too. A fix in final review that does not keep them goes back to prototyping, with the fixes kept.
+
 ### Security
 
 On the release branch. Attack the application as a person trying to break in would, then fix what you find.
