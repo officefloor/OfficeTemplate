@@ -306,7 +306,7 @@ packages:
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@officefloor/officecloud-vite@1.0.0-SNAPSHOT':
-    resolution: {integrity: sha512-czd+M4qkrj1a7CJOkJtSbbOr1YSMvuWRHbrSqCLFgrtRF5EgItWV8fnZ7uJiKOdaI5S9U7jZ9Qu3mDlUyr1nAg==}
+    resolution: {integrity: sha512-qv2Nfn7HNjkYESCDO3KFNas2XB5JQdAkln+jnqxGQ7JjBqN6znqyhQXtpTNS3eaQi/qV43GUfk4aL13/dk2DFg==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
