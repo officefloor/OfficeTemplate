@@ -20,7 +20,7 @@ OfficeAssistant writes this section when each change starts: how to work through
 | `tests` | The black box tests, in Playwright: API tests in `api`, page tests in `web`, and their own data in `data`, in the same folders as `seed` |
 | `seed` | The data the application starts with when run locally, so the person can try it as their customers would |
 | `changes` | The history of each change, in a folder named by when it started. OfficeAssistant writes it. Never change it, except to write the change's `requirements.json` |
-| `live.json` | Where the application is live, once it has gone live, such as `{ "version": 1, "address": "https://..." }`. OfficeAssistant writes it as it goes live. Never change it |
+| `live.json` | What is live: where the application is, once known, and the migrations applied to its database, such as `{ "version": 1, "address": "https://...", "applied": [ ... ] }`. OfficeAssistant writes it as it goes live. Never change it, and ask `live_migrations` rather than reading it |
 
 Every API path is under `/api`. The front end takes every other path.
 The front end and the back end are served from one address, as on AWS, so the front end calls the back end with paths such as `/api/greeting`.
@@ -190,6 +190,7 @@ Build with OfficeBuild's tools, never by running Maven or pnpm yourself:
 * `check` builds the front end, then the back end, and runs every test. Then it checks the quality of the code, unless given `quality` false. See Code quality. It is offered only at the release.
 * `run` runs the application locally, as the person tries it, and `usage` asks what they did in it.
 * `costs` gives what the person's AWS account costs to run. See Running costs.
+* `live_migrations` gives the migrations applied to the database that is live. See Changing what is kept.
 
 OfficeAssistant runs the application for the person to try, saves each change, and deploys it. Never commit, push or deploy yourself.
 
@@ -224,12 +225,13 @@ Once live, the application keeps its people's data in AWS, and every change afte
 
 The database's tables are made only by its migrations, in `app/src/main/resources/db/migration`, which the deploy applies while the code that is live keeps running. So the live code must still run on what a release adds. The database's guide, from `describe_component`, shows how.
 
-* Write a new migration for each change to the tables. Never change a migration on `main`, as it is already applied, and never let Hibernate make the tables.
+* Before writing or changing a migration, ask `live_migrations` which are live. It answers `live`, naming each migration applied, `no_database` when no database is live, or `not_read`, and then change no migration. While prototyping it answers from `live.json` on `main`, and while releasing from the database that is live in AWS.
+* Write a new migration for each change to the tables, after the last that is live. Never change or remove a migration that is live, as it is already applied, and never let Hibernate make the tables.
 * Each migration is one change: a table, a column or an index, or changes to data only. Never two changes to the tables, nor one with data, as DSQL applies each migration whole or not at all.
 * Only add to the tables. Add a column allowing nulls and with no default, as DSQL refuses either, and read an empty value as its default. Never rename a table or column. When a column's type must change, add a new column beside it, and read the old one while the new one is empty.
 * Remove a table or column only in a later release, once a release whose code no longer maps it is live. Stop mapping it in one release, then remove it in the next.
 * Make each index with `CREATE INDEX ASYNC`, in a migration of its own.
-* A migration added in this change, not yet on `main`, may still be changed.
+* A migration added in this change, not yet live, may still be changed.
 * Keep the seed data in `seed/database` matching the migrations, and keep a row without each column added later, so its default is tried.
 
 ## Running costs
@@ -298,7 +300,7 @@ On the release branch, which starts from the code before the change, with `tests
 
 It passes when `tests` is as the tests stage left it, `seed/store` keeps every field and key on `main`, the migrations can be applied while the code that is live keeps running, `release.json` has a summary, and `check` passes. It fails as `tests_changed`, `store_shape_changed`, `no_summary`, `check_failed`, or `quality_failed` when the tests pass but the quality of the code does not.
 
-Once the application is live with a database, OfficeAssistant checks the migrations against the code that is live, as the release migrates before the new code answers. Each migration on `main` must be kept as it is, or it fails as `migration_changed` or `migration_missing`. A new migration older than one applied fails as `migration_out_of_order`, and one DSQL refuses as `migration_refused`. After each new migration, the code that is live must still match the tables, or it fails as `schema_cleaned_too_soon`: keep what it maps, stop mapping it in this release, and remove it in a later one. The tables made from the database's level must match those made from empty, or it fails as `schema_path_differs`. When they could not be checked, it fails as `schema_not_checked`. The message after the status names the migration.
+Once the application is live with a database, OfficeAssistant checks the migrations against the code that is live, as the release migrates before the new code answers. What is live is read from AWS as the release starts. Each migration live, or on `main`, must be kept as it is, or it fails as `migration_changed` or `migration_missing`. A new migration older than one applied fails as `migration_out_of_order`, and one DSQL refuses as `migration_refused`. After each new migration, the code that is live must still match the tables, or it fails as `schema_cleaned_too_soon`: keep what it maps, stop mapping it in this release, and remove it in a later one. The tables made from the database's level must match those made from empty, or it fails as `schema_path_differs`. When they could not be checked, it fails as `schema_not_checked`. The message after the status names the migration.
 
 ### Security
 
