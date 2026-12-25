@@ -244,6 +244,8 @@ While prototyping it costs nothing, as it runs on this computer.
 * Then say in plain words what the change may cost to run, from the services the component's guide lists. Where there is a choice, choose what stays within AWS's free allowances.
 * Every figure is AWS's own. Never work out a price or a sum yourself, as AWS's prices change.
 * When `costs` answers `billing_page`, only the person can see their costs, on AWS's Billing page at the address it gives. Send them there, and say that a spend limit set there can pause the application once it is reached.
+* When it answers `read`, say how what is spent and forecast stands against the person's budget, and any free allowance it marks `near`. The figures are of their whole account, not only this application.
+* When it answers `no_budget`, the person has set no running budget. Say they can set one with See your costs, in Settings.
 * When it answers `not_read`, AWS is not yet connected, so say only which services the change uses.
 
 ## While prototyping
