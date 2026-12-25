@@ -62,6 +62,11 @@ jobs:
         mvn -B -ntp -f release/pom.xml -Drevision=${{ steps.version.outputs.release }} package
         release/check.sh
 
+    # A flaw found is fixed first, so it never goes out. Its back end's come from
+    # the platform, so OfficeBuild's release checks those, with this release
+    - name: No known flaws in what its front end depends on
+      run: .github/known-flaws.py web/pnpm-lock.yaml tests/pnpm-lock.yaml
+
     - name: Release to Maven Central
       run: |
         mvn -B -ntp -f release/pom.xml \
