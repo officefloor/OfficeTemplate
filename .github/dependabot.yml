@@ -27,6 +27,10 @@ updates:
   # A release is a day old before it is taken, as pnpm's minimum release age asks
   cooldown:
     default-days: 1
+  # Moved by hand, with OfficeBuild's platform, as OfficeAssistant's image has the
+  # browser of only the platform's version
+  ignore:
+  - dependency-name: "@playwright/test"
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
