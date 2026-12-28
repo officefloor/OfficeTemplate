@@ -183,6 +183,8 @@ Put the handler in `app/src/main/resources/officefloor/escalation/<fully.qualifi
 As on AWS, where CloudFront signs each request to the back end, a `POST` or `PUT` is refused with 403 unless it carries the SHA 256 of its body.
 So pages call the API with `send` in `web/src/api.ts`, and tests with `send` in `tests/send.ts`, which add it. Never call `fetch` with a body directly.
 
+A `DELETE` never has a body, as AWS refuses one that does. Name what to delete in the path, such as `/api/notes/{id}`, and call it with `remove` in `web/src/api.ts`, and in tests with `request.delete`. When a deletion needs more than its path, make it a `POST`.
+
 ## Building
 
 Build with OfficeBuild's tools, never by running Maven or pnpm yourself:
