@@ -5,6 +5,13 @@ It runs on AWS through OfficeCloud: its back end on Lambda, and its front end th
 
 See [AGENTS.md](AGENTS.md) for how it is laid out.
 
+## Why
+
+AI is taking over much of the work junior developers once learned on, so fewer of them get the chance to gain experience.
+AI also brings down what custom software costs to build.
+OfficeAssistant aims to make custom software affordable for small businesses, a market that could rarely pay for it before.
+A bigger market means more work where junior developers can help small businesses with their IT, and gain experience doing it.
+
 ## Building
 
 Needs Java 17 or later, Maven, Node 22, pnpm, and [AWS Emulator](https://github.com/aws/aws-emulator): installed on Linux, or else Docker, which runs it.
