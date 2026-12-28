@@ -263,6 +263,7 @@ Quick turns are what matter now, so the person sees each change as soon as can b
 * Keep the seed data in `seed` up to date with what the application needs, so every part can be tried. When a change adds to what the application keeps, add it to the seed data, in the same change, removing nothing already on `main`, as Changing what is kept says. `seed/README.md` gives its folders.
 * After changing the seed data, use `run` to check it loads. If it answers `seed_not_loaded`, correct the file and entry its message names, then run again.
 * To learn what the person tried, ask `usage`, such as `filter ispresent(usage) | stats count(*) by usage, prompt`. Each line names the prompt whose change was being tried.
+* While the application runs on this computer, every email it sends is caught and nobody receives it. After changing what it sends, check it with `messages`. The person reads them by pressing Show messages in Office Assistant.
 * Change only what the person asked for.
 
 ### Files the person gives
