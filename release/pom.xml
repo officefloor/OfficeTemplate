@@ -53,7 +53,7 @@
 		<revision>1.0.0-SNAPSHOT</revision>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<assembly-version>3.8.0</assembly-version>
-		<flatten-maven-version>1.10.0</flatten-maven-version>
+		<flatten-maven-version>1.10.1</flatten-maven-version>
 		<gpg-version>3.2.8</gpg-version>
 		<central-publishing-version>0.7.0</central-publishing-version>
 	</properties>
