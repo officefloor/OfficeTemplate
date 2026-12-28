@@ -16,7 +16,8 @@ updates:
   open-pull-requests-limit: 1
 - package-ecosystem: npm
   directories:
-  - "/web"
+  # Left out until the Vite plugin is on npm, as Dependabot can not find it, so
+  # updates nothing there: - "/web"
   - "/tests"
   schedule:
     interval: daily
