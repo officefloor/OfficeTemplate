@@ -20,7 +20,7 @@
 	<artifactId>template</artifactId>
 	<version>${revision}</version>
 	<packaging>pom</packaging>
-	<url>https://github.com/officefloor/OfficeTemplate</url>
+	<url>https://build.officefloor.net/make-an-application/</url>
 	<licenses>
 		<license>
 			<name>Apache License, Version 2.0</name>
