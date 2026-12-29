@@ -33,8 +33,8 @@ The application records how it is used, naming no one: each page, action, load t
 ## The back end's API
 
 Each API path is a pipeline of small function classes wired together in YAML.
-This follows OfficeFloor's own guide, https://officefloor.net/AGENTS.md, which is written for Spring Boot.
-This application is OfficeFloor without Spring, so where the two differ, follow this section.
+This follows OfficeFloor's own guide, https://framework.officefloor.net/AGENTS.md.
+Where the two differ, follow this section.
 
 * Define each endpoint as a YAML file under `app/src/main/resources/officefloor/rest`, named `<path>.<METHOD>.yml`. Every path is under `api`, so `api/notes/{id}.PUT.yml` answers `PUT /api/notes/{id}`.
 * One small function class for each step. Join the steps with `next:` and `outputs:`.
