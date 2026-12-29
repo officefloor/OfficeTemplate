@@ -1,0 +1,4 @@
+# pnpm refuses a package published in the last day, in case it was tampered with.
+# OfficeFloor's own are let through, so a new release can be used straight away
+minimumReleaseAgeExclude:
+  - "@officefloor/*"

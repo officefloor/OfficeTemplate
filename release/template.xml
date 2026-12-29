@@ -34,7 +34,6 @@
 				<exclude>**/dist/**</exclude>
 				<exclude>**/test-results/**</exclude>
 				<exclude>**/playwright-report/**</exclude>
-				<exclude>**/pnpm-workspace.yaml</exclude>
 				<exclude>.idea/**</exclude>
 				<exclude>**/*.iml</exclude>
 				<exclude>**/.classpath</exclude>

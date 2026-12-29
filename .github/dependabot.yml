@@ -16,8 +16,7 @@ updates:
   open-pull-requests-limit: 1
 - package-ecosystem: npm
   directories:
-  # Left out until the Vite plugin is on npm, as Dependabot can not find it, so
-  # updates nothing there: - "/web"
+  - "/web"
   - "/tests"
   schedule:
     interval: daily
@@ -31,6 +30,8 @@ updates:
   # browser of only the platform's version
   ignore:
   - dependency-name: "@playwright/test"
+  # The same, as the platform names the version its Vite plugin must be
+  - dependency-name: "@officefloor/officecloud-vite"
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
