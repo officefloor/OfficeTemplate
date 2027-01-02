@@ -13,7 +13,7 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>17</maven.compiler.release>
 		<!-- The one version to name: the platform, and OfficeBuild's plugin -->
-		<officebuild-version>1.0.0-SNAPSHOT</officebuild-version>
+		<officebuild-version>1.0.0</officebuild-version>
 		<compiler-version>3.16.0</compiler-version>
 		<surefire-version>3.7.0</surefire-version>
 		<dependency-version>3.11.0</dependency-version>
