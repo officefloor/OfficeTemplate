@@ -11,4 +11,6 @@ cd "$(dirname "$0")"
 mvn -B -f release/pom.xml package
 release/check.sh
 (cd tests && pnpm install --frozen-lockfile && pnpm exec playwright install chromium)
-mvn -B verify
+# The platform built beside this, as its version moves on with each release of OfficeBuild
+PLATFORM="$(sed -n 's|.*<revision>\(.*\)</revision>.*|\1|p' ../OfficeBuild/platform/pom.xml)"
+mvn -B "-Dofficebuild-version=$PLATFORM" verify
